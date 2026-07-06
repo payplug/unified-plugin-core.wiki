@@ -1,13 +1,11 @@
-# Architecture
-
-## Namespace & autoloading
+# Namespace & autoloading
 
 PSR-4 autoloaded under the `PayplugUnifiedCore\` namespace:
 
 - `PayplugUnifiedCore\` → `src/` (library code)
 - `PayplugUnifiedCore\Tests\` → `tests/` (dev-only, test code)
 
-## `src/` layout
+# `src/` layout
 
 `src/` is organized into four top-level categories. New code should land in the matching
 category rather than introducing new top-level directories:
@@ -19,7 +17,7 @@ category rather than introducing new top-level directories:
 | `Models/` | Data/domain models |
 | `Utilities/Helpers/` | Stateless helper functions |
 
-## Design constraints
+# Design constraints
 
 - **Runtime target: PHP 7.1+.** The shipped code is bundled directly into plugin marketplace
   ZIPs — there's no live `vendor/` install on the merchant's server, and that server may run an
@@ -30,7 +28,7 @@ category rather than introducing new top-level directories:
   The two are intentionally different and enforced separately (see [Home](Home) for local
   commands).
 
-## Toolchain
+# Toolchain
 
 | Tool | Purpose |
 |---|---|
@@ -39,7 +37,7 @@ category rather than introducing new top-level directories:
 | PHPUnit | Unit tests |
 | CaptainHook | Git hooks (e.g. code style check on commit) |
 
-## CI
+# CI
 
 Two categories of checks run on pull requests:
 
