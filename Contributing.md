@@ -1,6 +1,4 @@
-# Contributing
-
-## Local setup
+# Local setup
 
 See the [Home](Home) page for `make install` and the available `make` targets. All tooling runs
 inside a dev Docker container — no local PHP/Composer install required.
@@ -14,7 +12,7 @@ make quality
 This runs code style checks, PHPStan static analysis, and the PHPUnit suite — the same checks
 enforced in CI.
 
-## Code conventions
+# Code conventions
 
 - Follow PSR-12 and the existing code style; `make cs-fix` applies formatting automatically.
 - New code goes under the existing `src/` categories (`Contracts/`, `Exceptions/`, `Models/`,
@@ -22,7 +20,7 @@ enforced in CI.
 - No PHP syntax newer than 7.1 in `src/` or `tests/` (see [Architecture](Architecture) for why).
   This is checked automatically in CI and locally via git hooks.
 
-## Pull requests
+# Pull requests
 
 - Branch from `develop` and open pull requests against `develop`.
 - Keep PRs focused and include tests for new behavior.
