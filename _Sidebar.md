@@ -14,7 +14,7 @@
 * [Home](Home)
 * [Architecture](Architecture)
 * [Contributing](Contributing)
-* [Release Process](Release-Process)
+* [Release Process](Release-process)
 
 ---
 

@@ -20,9 +20,22 @@ enforced in CI.
 - No PHP syntax newer than 7.1 in `src/` or `tests/` (see [Architecture](Architecture) for why).
   This is checked automatically in CI and locally via git hooks.
 
+# Naming conventions
+
+CaptainHook enforces both of these on commit (see [Architecture](Architecture) for the CI side):
+
+- **Commit messages** must match a Jira ticket prefix (`PRE-<n>: ...` or `SMP-<n>: ...`), or, for
+  fixes riding along on a patch/release branch with no ticket of their own, `PATCH-X.Y.Z: ...` /
+  `PATCH-X.Y.Z-rcN: ...`.
+- **Branch names** must match `(feature|fix|hotfix|refactor)/(PRE|SMP)-<n>...` for ticketed work,
+  or `(release|patch)/x.y.z` with an optional `-rcN` suffix (e.g. `release/0.0.2`,
+  `patch/0.0.2-rc0`) — see [Release process](Release-process) for what each branch type is for.
+
 # Pull requests
 
-- Branch from `develop` and open pull requests against `develop`.
+- Branch from `develop` and open pull requests against `develop` (see
+  [Release process](Release-process) for `release/*`/`patch/*` branches, which follow a different
+  flow).
 - Keep PRs focused and include tests for new behavior.
 - A git hook (CaptainHook) runs code style checks on commit; CI re-runs the full quality and
   compatibility matrix on the PR.
