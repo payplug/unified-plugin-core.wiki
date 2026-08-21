@@ -15,9 +15,9 @@ enforced in CI.
 # Code conventions
 
 - Follow PSR-12 and the existing code style; `make cs-fix` applies formatting automatically.
-- New code goes under the existing `src/` categories (`Auth/`, `Contracts/`, `Exceptions/`,
-  `Models/`, `Services/`, `Utilities/Helpers/`) rather than new top-level directories — see
-  [Architecture](Architecture).
+- New code goes under the existing `src/` categories (`Auth/`, `Contracts/`, `DataValues/`,
+  `Dto/`, `Exceptions/`, `Output/`, `Services/`, `Utilities/Helpers/`, `Validators/`) rather than
+  new top-level directories — see [Architecture](Architecture).
 - No PHP syntax newer than 7.1 in `src/` or `tests/` (see [Architecture](Architecture) for why).
   This is checked automatically in CI and locally via git hooks.
 
