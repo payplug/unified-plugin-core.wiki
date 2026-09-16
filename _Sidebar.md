@@ -18,4 +18,14 @@
 
 ---
 
+**How-to guides**
+* [Overview](How-to-guides)
+* [How to wire the library](How-to-wire-the-library)
+* [How to implement Hosted Fields](How-to-implement-Hosted-Fields)
+* [How to implement alias payments](How-to-implement-alias-payments)
+* [How to handle webhooks](How-to-handle-webhooks)
+* [How to implement refunds](How-to-implement-refunds)
+
+---
+
 <p align="center"><sub><a href="https://github.com/payplug/unified-plugin-core">Back to repository</a></sub></p>

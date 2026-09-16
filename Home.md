@@ -7,6 +7,10 @@ helper utilities — used across Payplug's e-commerce plugins. It is distributed
 plugin development, but the shipped code is bundled directly into plugin ZIPs (no live `vendor/`
 install on the merchant's server).
 
+> This page is the **API reference** — what each class is and what it does. For step-by-step,
+> end-to-end integration guides (Hosted Fields, alias payments, webhooks, refunds), see
+> [How-to guides](How-to-guides).
+
 ## Requirements
 
 - Docker — the only local requirement; PHP and Composer run inside a dev container, no local PHP
