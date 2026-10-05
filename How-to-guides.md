@@ -19,6 +19,7 @@ unverified, the guide says so rather than guessing.
 | [How to implement alias payments](How-to-implement-alias-payments) | The shopper pays with a card they saved earlier (one-click) |
 | [How to handle webhooks](How-to-handle-webhooks) | Always — no payment here is finished without one |
 | [How to implement refunds](How-to-implement-refunds) | Full or partial refunds from your back office |
+| [How to implement captures and cancellations](How-to-implement-captures-and-cancellations) | You authorize first and settle or release the funds later |
 
 ## The four things every integration needs
 

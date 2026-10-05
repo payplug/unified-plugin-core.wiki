@@ -162,15 +162,12 @@ service most integrations need.
 > `UnifiedApiPaymentService::getOperation()` — the public endpoint — instead. See
 > [Services](Home#services).
 
-## Multi-store and multi-currency
+## Multi-store
 
-Two things bite integrations that serve more than one shop:
+One thing bites integrations that serve more than one shop:
 
 - **Credentials are per payment method / per store.** Resolve them at call time rather than
   constructing one service at boot, or a multi-store merchant will pay through the wrong account.
-- **`submerchantExternalId` belongs to the MID configuration for a *currency*.** Passing it for a
-  currency whose configuration owns none fails, and omitting it where one exists also fails. See
-  [Refund](How-to-implement-refunds#submerchantexternalid) for the confirmed behaviour.
 
 ## Checklist
 

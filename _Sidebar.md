@@ -25,6 +25,7 @@
 * [How to implement alias payments](How-to-implement-alias-payments)
 * [How to handle webhooks](How-to-handle-webhooks)
 * [How to implement refunds](How-to-implement-refunds)
+* [How to implement captures and cancellations](How-to-implement-captures-and-cancellations)
 
 ---
 

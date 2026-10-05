@@ -20,7 +20,7 @@ try {
         $accountId,
         (string) $order->getId(), // required
         'Refund for order ' . $order->getId(),  // required
-        $submerchantExternalId,   // optional — must mirror the payment
+        null,                     // unused
         AmountHelper::toCents($amount),         // optional — null refunds everything remaining
         'EUR'                     // optional
     );
@@ -71,24 +71,6 @@ field — so a remote rejection would tell you far less than this does.
 Both were confirmed required by probing each field's absence individually against the real staging
 API (2026-08-27), not merely by reading the documentation.
 
-## `submerchantExternalId`
-
-**It must mirror the payment being refunded.** It belongs to the MID configuration for the
-payment's *currency*, and both directions fail:
-
-- Refunding a **EUR** payment whose configuration owns a submerchant, **without** it →
-  `400 The parameter "subMerchantExternalId" is missing.`
-- Refunding a **non-EUR** payment **with** it → `400 Invalid parameter.`, succeeding once omitted
-
-(Staging, 2026-09-04. Note the API validates the lower-case `submerchantExternalId` key despite its
-own error text capitalising it.)
-
-Practically: store what you used at payment time and pass exactly that back. Don't re-derive it
-from current settings — a merchant who changed configuration since the payment would refund into a
-mismatch.
-
-Sent only when non-null and non-empty.
-
 ## `currency`
 
 Only available on this endpoint since **2026-09-04**. Before that an amount travelled bare and the
@@ -97,10 +79,6 @@ a multi-currency merchant.
 
 Passing `null` or `''` falls back to that inference mode rather than putting `""` on the wire. Pass
 it explicitly if you take more than one currency.
-
-> **Caveat on the evidence:** the staging run that first succeeded changed both
-> `submerchantExternalId` and `currency` at once, so which of the two the earlier
-> `Invalid parameter.` referred to was never isolated.
 
 ## The refund is asynchronous too
 
@@ -116,7 +94,6 @@ Expect `PaymentOutcome::REFUNDED` in `IOrderStateMutator::apply()`.
 - [ ] `$operationId` is the **payment's** id, from `IPaymentRepository`
 - [ ] `orderId` and `description` always non-empty
 - [ ] Amounts converted with `AmountHelper::toCents()`, never `* 100`
-- [ ] `submerchantExternalId` mirrors what the payment used — stored, not re-derived
 - [ ] `currency` passed explicitly if the merchant takes more than one
 - [ ] Cumulative partial refunds tracked on your side
 - [ ] `IOrderStateMutator` handles `REFUNDED`
@@ -129,8 +106,6 @@ Expect `PaymentOutcome::REFUNDED` in `IOrderStateMutator::apply()`.
 | `InvalidRefundRequestException` | Empty `orderId` or `description` — nothing was sent |
 | `RefundAmountException` | Amount zero or negative — nothing was sent |
 | `PaymentNotFoundException` | Unknown operation id; likely passed an order id or a refund id |
-| `400 The parameter "subMerchantExternalId" is missing.` | Payment's configuration owns one; pass it |
-| `400 Invalid parameter.` | Passed a submerchant id for a currency whose configuration owns none |
 | `ApiException` on an apparently valid amount | Exceeds what remains captured — not checked locally |
 | Refund succeeds but the order never updates | Refund webhook dropped as a duplicate of the payment |
 

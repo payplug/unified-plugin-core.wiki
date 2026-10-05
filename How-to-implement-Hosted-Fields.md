@@ -201,8 +201,7 @@ $common = new CommonFieldsDto(
     $accountId,                                 // from your configuration
     AmountHelper::toCents($order->getTotal()),  // integer minor units
     'EUR',
-    (string) $order->getId(),                   // your order reference
-    $submerchantExternalId                      // optional; null when the MID owns none
+    (string) $order->getId()                    // your order reference
 );
 $common->notificationUrl = 'https://shop.example.com/payplug/webhook';
 $common->successUrl      = 'https://shop.example.com/checkout/confirm';
