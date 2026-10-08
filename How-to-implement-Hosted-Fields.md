@@ -199,7 +199,7 @@ use PayplugUnifiedCore\Utilities\Helpers\AmountHelper;
 
 $common = new CommonFieldsDto(
     $accountId,                                 // from your configuration
-    AmountHelper::toCents($order->getTotal()),  // integer minor units
+    AmountHelper::toCents($order->getTotal(), 'EUR'),  // integer minor units
     'EUR',
     (string) $order->getId()                    // your order reference
 );

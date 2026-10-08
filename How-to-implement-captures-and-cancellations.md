@@ -43,7 +43,7 @@ try {
         $accountId,
         (string) $order->getId(),      // required
         'Capture for order ' . $order->getId(),  // required
-        AmountHelper::toCents($amount), // optional — null captures everything remaining
+        AmountHelper::toCents($amount, 'EUR'), // optional — null captures everything remaining
         null,                           // extraData, optional
         'EUR'                           // required by the API whenever an amount is given
     );

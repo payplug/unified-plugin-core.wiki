@@ -51,7 +51,7 @@ use PayplugUnifiedCore\Utilities\Helpers\AmountHelper;
 
 $common = new CommonFieldsDto(
     $accountId,
-    AmountHelper::toCents($order->getTotal()),
+    AmountHelper::toCents($order->getTotal(), 'EUR'),
     'EUR',
     (string) $order->getId()
 );
@@ -82,9 +82,10 @@ charged: `'ONE_CLICK'` for a shopper-present purchase, `'SUBSCRIPTION'` for a re
 ### You cannot create an alias while using one
 
 `PaymentDtoValidator` throws `InvalidPaymentException` if `paymentMethod` contains
-`saveFutureUsage` at all — even `false`. Setting `paymentMethod['id']` directly is also rejected;
-the alias travels as the constructor's `$aliasId` argument, and the DTO writes it into
-`paymentMethod.id` when building the payload.
+`saveFutureUsage` at all — even `false`. Setting `paymentMethod['id']` or `paymentMethod['storedId']` directly is also rejected;
+the alias travels as the constructor's `$aliasId` argument, and the DTO writes it into both
+`paymentMethod.storedId` (current Unified API contract) and `paymentMethod.id` (previous contract,
+kept during the transition) when building the payload.
 
 `paymentMethod` is otherwise optional here, and useful for overriding the alias's saved metadata:
 
@@ -156,5 +157,5 @@ UPC holds no state, so everything here is your plugin's job:
 | `InvalidPaymentException` naming `aliasId` | Empty alias — your lookup returned nothing |
 | `InvalidPaymentException` naming `recurringMode` | Not set; unlike Hosted Fields it is mandatory |
 | `InvalidPaymentException` about `saveFutureUsage` | Present on `paymentMethod`; remove the key entirely |
-| `InvalidPaymentException` about `paymentMethod.id` | Set directly; pass it as the `$aliasId` argument |
+| `InvalidPaymentException` about `paymentMethod.id` or `storedId` | Set directly; pass it as the `$aliasId` argument |
 | `ApiException` on a previously working card | Alias likely dead — fall back to Hosted Fields |

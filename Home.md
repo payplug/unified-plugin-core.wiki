@@ -124,7 +124,7 @@ $dto = new PaymentDto($common, $aliasId, 'ONE_CLICK', $browser, $customer);
 `CommonFieldsDto` rules worth remembering:
 
 - `accountId`, `amount` (integer cents), `currency` and `orderId` are required. Convert with
-  [`AmountHelper`](#utilities), never `* 100`.
+  [`AmountHelper`](#utilities) with the order's currency, never `* 100`.
 - `description` is always sent, `null` included (the API rejects a missing key). Every other
   optional property is omitted when unset.
 - `capture = false` makes an authorization-only hold. `partialAuthorization` and
@@ -138,7 +138,7 @@ third now passes it as `recurringMode` and fails validation.
 
 Saving a card as an alias: set `paymentMethod['saveFutureUsage'] = true` with a `recurringMode` and
 `paymentMethod['details']['fullName']` (the API silently rejects an alias creation without it), then
-persist `PaymentOutput::$aliasId`. Billing/shipping `ContactDto` fields are flattened into their
+persist `PaymentOutput::$aliasId` (read from `paymentMethod.storedId`, falling back to `paymentMethod.id`). For a payment made *with* an existing alias the current API no longer echoes it back, so `aliasId` is `null` there: keep using the alias you sent. Billing/shipping `ContactDto` fields are flattened into their
 parent, `AddressDto` is nested under `address`. Full flows: [How to implement Hosted
 Fields](How-to-implement-Hosted-Fields) and [alias payments](How-to-implement-alias-payments).
 
@@ -151,8 +151,8 @@ catches one exception per DTO.
 | Validator | Throws | Checks beyond the common fields |
 |---|---|---|
 | `CommonFieldsDtoValidator` | `InvalidCommonFieldsException` | `accountId`/`orderId`/`currency` non-empty, `amount` not negative, valid `authorizationType`, no `authorizationType`/`partialAuthorization` when `capture` is true |
-| `HostedFieldDtoValidator` | `InvalidHostedFieldException` | `hfToken` non-empty; no `paymentMethod.id`; `details.fullName` non-empty when `saveFutureUsage` is true (read with `FILTER_VALIDATE_BOOLEAN`, so `"1"` counts) |
-| `PaymentDtoValidator` | `InvalidPaymentException` | `aliasId` and `recurringMode` non-empty; no `paymentMethod.id` (merged in for you); no `saveFutureUsage` key at all |
+| `HostedFieldDtoValidator` | `InvalidHostedFieldException` | `hfToken` non-empty; no `paymentMethod.id`, `storedId` or `hfToken` (the token is merged in for you); `details.fullName` non-empty when `saveFutureUsage` is true (read with `FILTER_VALIDATE_BOOLEAN`, so `"1"` counts) |
+| `PaymentDtoValidator` | `InvalidPaymentException` | `aliasId` and `recurringMode` non-empty; no `paymentMethod.id` or `storedId` (both merged in for you); no `saveFutureUsage` key at all |
 
 ### Traits
 
@@ -168,7 +168,7 @@ Stateless static helpers in `Utilities/Helpers/`.
 
 | Helper | Purpose |
 |---|---|
-| `AmountHelper` | `toCents(float, roundMode)` / `fromCents(int)`. Rounds before casting, since `19.99 * 100` is `1998.9999999999998`. Pass the CMS's rounding mode (e.g. PrestaShop's `PS_ROUND_MODE`) to resolve half-cent cases |
+| `AmountHelper` | `toCents(float $amount, string $currency, int $roundMode)` / `fromCents(int $cents, string $currency)`. The currency (ISO 4217 alpha-3) is **required**: zero-decimal currencies (JPY, XOF, …) convert with a factor of 1, all others with 100. Empty or malformed codes and 3-decimal currencies (BHD, KWD, TND, …) throw `InvalidCurrencyException`. Rounds before casting, since `19.99 * 100` is `1998.9999999999998`. Pass the CMS's rounding mode (e.g. PrestaShop's `PS_ROUND_MODE`) to resolve half-minor-unit cases |
 | `PhoneHelper` | `toE164($number, $country)` and `isMobile(...)`, backed by `giggsey/libphonenumber-for-php`. Country is ISO 3166-1 alpha-2 (`GB`, not `UK`). Throws `InvalidPhoneNumberException` |
 | `PkceHelper` | `generateCodeVerifier()`, `deriveCodeChallenge()` (S256 only), `generateState()` |
 | `Assert` | `notEmpty` / `notNegative` / `positive` / `paymentMethodIdNotSet`; the caller supplies the exception class |
@@ -205,7 +205,7 @@ Every service takes the same five arguments:
 
 | Method | Does | Returns |
 |---|---|---|
-| `getPayment($id)` | Fetch a payment | `['status', 'body']` |
+| `getPayment($id)` | Fetch a payment. **Currently 404s on staging** since the API contract change (surfaces as `PaymentNotFoundException`); until the API team confirms, poll `getOperation()` with `operationIds[0]` from the creation response | `['status', 'body']` |
 | `getOperation($id)` | Fetch an operation from the *public* endpoint. Webhook-shaped, so useful as a polling fallback for a lost webhook | `['status', 'body']` |
 | `createPayment($dto)` | Create a payment or authorization from a `HostedFieldDto` or `PaymentDto` | `PaymentOutput` |
 | `createRefund(...)` | Full or partial refund | `['status', 'body']` |
@@ -281,6 +281,7 @@ the response shape was unusable). Catch `PayplugException` for anything UPC rais
 | `InvalidCaptureRequestException` / `CaptureAmountException` | `capturePayment()`: same, plus an amount without a currency |
 | `InvalidCancellationRequestException` / `CancellationAmountException` | `cancelPayment()`: empty `orderId`/`description`; non-positive amount |
 | `InvalidOperationDataException` / `InvalidTokenException` / `InvalidPhoneNumberException` / `InvalidNotificationException` | `OperationData`, `TokenOutput`, `PhoneHelper`, `WebhookNotificationHelper` |
+| `InvalidCurrencyException` | `AmountHelper`: empty or non-ISO currency code, or a 3-decimal currency |
 
 **API outcomes:**
 

@@ -21,7 +21,7 @@ try {
         (string) $order->getId(), // required
         'Refund for order ' . $order->getId(),  // required
         null,                     // unused
-        AmountHelper::toCents($amount),         // optional — null refunds everything remaining
+        AmountHelper::toCents($amount, 'EUR'), // optional — null refunds everything remaining
         'EUR'                     // optional
     );
 } catch (InvalidRefundRequestException $e) {
@@ -93,7 +93,7 @@ Expect `PaymentOutcome::REFUNDED` in `IOrderStateMutator::apply()`.
 
 - [ ] `$operationId` is the **payment's** id, from `IPaymentRepository`
 - [ ] `orderId` and `description` always non-empty
-- [ ] Amounts converted with `AmountHelper::toCents()`, never `* 100`
+- [ ] Amounts converted with `AmountHelper::toCents($amount, $currency)`, never `* 100`
 - [ ] `currency` passed explicitly if the merchant takes more than one
 - [ ] Cumulative partial refunds tracked on your side
 - [ ] `IOrderStateMutator` handles `REFUNDED`

@@ -57,7 +57,8 @@ library work across Sylius, WooCommerce, PrestaShop and Magento.
 ## Conventions in these guides
 
 - **Amounts are integer minor units** (cents) everywhere. Convert once, at the boundary, with
-  [`AmountHelper::toCents()`](Home#utilities) — never with `* 100`.
+  [`AmountHelper::toCents($amount, $currency)`](Home#utilities) — never with `* 100`. The currency
+  is required: zero-decimal currencies such as JPY are not multiplied by 100.
 - **Code samples target PHP 7.1**, the floor `src/` is held to (see
   [Compatibility](Home#compatibility)). Your plugin is probably on a newer PHP; the samples avoid
   named arguments and typed properties so they stay copy-pasteable either way.
